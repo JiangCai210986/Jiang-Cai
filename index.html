@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05030f">
+<title>Jiang Cai — AI Engineer</title>
+<meta name="description" content="Jiang Cai — AI Engineer in Singapore. LLM applications, generative AI and AI agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05030f; --card:rgba(20,16,45,.55); --line:rgba(140,120,255,.16);
+    --text:#eceaff; --muted:#9a96c2; --dim:#5f5b85;
+    --accent:#a78bfa; --accent2:#22d3ee; --accent3:#f472b6;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --sans:'Space Grotesk','Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent);color:#05030f}
+
+  #net{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;
+    background:radial-gradient(40% 35% at 15% 20%,rgba(124,58,237,.28),transparent 70%),
+               radial-gradient(35% 30% at 85% 30%,rgba(34,211,238,.16),transparent 70%),
+               radial-gradient(40% 35% at 60% 90%,rgba(244,114,182,.14),transparent 70%);
+    animation:drift 22s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:translate(4%,-3%) rotate(6deg)}}
+  nav,main,footer{position:relative;z-index:2}
+
+  #loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;z-index:100;transition:opacity .6s}
+  #loader .ring{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent2);animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loader span{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  body.ready #loader{opacity:0;pointer-events:none}
+
+  nav{position:fixed;z-index:50 !important;top:0;left:0;right:0;backdrop-filter:blur(14px);background:rgba(5,3,15,.6);border-bottom:1px solid var(--line)}
+  nav .inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  nav .logo{font-family:var(--mono);font-size:14px;font-weight:500}
+  nav .logo b{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav ul{list-style:none;display:flex;gap:26px}
+  nav ul a{font-size:13px;color:var(--muted);transition:color .2s}
+  nav ul a:hover,nav ul a.active{color:var(--text)}
+  nav ul a.active{text-shadow:0 0 12px rgba(167,139,250,.8)}
+  @media(max-width:800px){nav ul{display:none}}
+
+  main{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:110px 0 30px}
+  .label{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.02em;margin-bottom:36px}
+
+  #hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:80px;position:relative}
+  #hero .role{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);color:var(--muted);font-size:13px;margin-bottom:22px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(20,16,45,.5);width:fit-content}
+  #hero .role::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  #hero h1{font-size:clamp(48px,9vw,96px);font-weight:700;letter-spacing:-.04em;line-height:1}
+  #hero .tagline{font-size:clamp(22px,3.4vw,34px);font-weight:600;letter-spacing:-.02em;margin-top:16px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3),var(--accent));background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+  @keyframes shine{to{background-position:300% 0}}
+  #hero p.summary{max-width:640px;color:var(--muted);font-size:17px;margin-top:26px}
+  .cta{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
+  .btn{font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:rgba(20,16,45,.5);transition:all .25s}
+  .btn.primary{background:linear-gradient(90deg,#7c3aed,#0891b2);border-color:transparent;color:#fff;box-shadow:0 0 24px rgba(124,58,237,.45)}
+  .btn.primary:hover{box-shadow:0 0 36px rgba(34,211,238,.55);transform:translateY(-1px)}
+  .btn:not(.primary):hover{border-color:var(--accent)}
+  .scroll-hint{position:absolute;bottom:34px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.14em}
+
+  .about{display:grid;grid-template-columns:1.6fr 1fr;gap:48px}
+  .about p{color:#cfcbef;font-size:17px;margin-bottom:16px}
+  .facts{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--card);backdrop-filter:blur(10px);font-family:var(--mono);font-size:13px;height:fit-content}
+  .facts #facts>div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);gap:12px}
+  .facts #facts>div:last-child{border:none}
+  .facts span:first-child{color:var(--dim)}
+  .facts span:last-child{text-align:right}
+  @media(max-width:800px){.about{grid-template-columns:1fr}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .card{position:relative;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:24px;transition:transform .3s,box-shadow .3s,border-color .3s;display:flex;flex-direction:column;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0;border-radius:14px;padding:1px;background:linear-gradient(135deg,var(--accent),transparent 40%,transparent 60%,var(--accent2));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(124,58,237,.22)}
+  .card:hover::before{opacity:1}
+  .card .tag{font-family:var(--mono);font-size:11px;color:var(--accent2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em}
+  .card h3{font-size:18px;font-weight:600;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:14.5px}
+  .card dl{margin-top:8px;font-size:14px}
+  .card dt{font-family:var(--mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-top:12px}
+  .card dd{color:#c4c0e6}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .chips span{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.25);color:#c9bdfc}
+  .card .link{margin-top:auto;padding-top:18px;font-family:var(--mono);font-size:12px}
+  .card .link:hover{color:var(--accent2)}
+  .note{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:16px}
+
+  .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .principles>div{padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .principles .n{font-family:var(--mono);font-size:13px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .principles h3{font-size:19px;margin:8px 0;font-weight:600}
+  .principles p{color:var(--muted);font-size:15px}
+  @media(max-width:800px){.principles{grid-template-columns:1fr}}
+
+  .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid transparent;
+    background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,var(--accent),var(--accent2)) border-box;
+    box-shadow:0 0 30px rgba(124,58,237,.35);display:block;margin:0 auto 18px}
+  .skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .skills span{font-family:var(--mono);font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);color:#a5f3fc}
+  .edu{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .edu h3{font-size:19px;font-weight:600}
+  .edu p{color:var(--muted)}
+  .edu .when{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .timeline{border-left:1px solid var(--line);margin-left:6px}
+  .job{position:relative;padding:0 0 42px 32px}
+  .job::before{content:'';position:absolute;left:-6px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--accent2);box-shadow:0 0 14px var(--accent2)}
+  .job .when{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .job h3{font-size:19px;font-weight:600;margin-top:4px}
+  .job h3 span{color:var(--muted);font-weight:400}
+  .job ul{margin-top:10px;padding-left:18px;color:var(--muted);font-size:15px}
+  .job li{margin-bottom:4px}
+
+  #contact{padding-bottom:60px}
+  .contact-box{border:1px solid var(--line);border-radius:20px;padding:56px 32px;text-align:center;position:relative;overflow:hidden;
+    background:radial-gradient(60% 80% at 50% 0%,rgba(124,58,237,.25),transparent 70%),var(--card)}
+  .contact-box p{color:var(--muted);max-width:520px;margin:0 auto 28px}
+  .contact-box .cta{justify-content:center}
+  footer{max-width:1080px;margin:0 auto;padding:30px 24px 50px;font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line)}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.aurora,#hero .tagline{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="ring"></div><span>Initializing</span></div>
+<div class="aurora"></div>
+<canvas id="net"></canvas>
+
+<nav><div class="inner">
+  <a href="#hero" class="logo">jiang<b>.</b>cai</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#opensource">Open source</a></li>
+    <li><a href="#build">What I build</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</div></nav>
+
+<main>
+  <section id="hero">
+    <div class="glow"></div>
+    <div class="role" id="hero-role"></div>
+    <h1 id="hero-name"></h1>
+    <div class="tagline" id="hero-tagline"></div>
+    <p class="summary" id="hero-summary"></p>
+    <div class="cta">
+      <a href="#work" class="btn primary">See my work</a>
+      <a href="#contact" class="btn">Get in touch</a>
+    </div>
+    <div class="scroll-hint">SCROLL ↓</div>
+  </section>
+
+  <section id="about" class="reveal">
+    <div class="label">01 — About</div>
+    <h2>A bit about me</h2>
+    <div class="about">
+      <div><div id="bio"></div><div class="skills" id="skills"></div></div>
+      <div class="facts"><img class="avatar" src="photo.jpg" alt="Jiang Cai"><div id="facts"></div></div>
+    </div>
+  </section>
+
+  <section id="work" class="reveal">
+    <div class="label">02 — Work</div>
+    <h2>Selected work</h2>
+    <div class="grid" id="work-grid"></div>
+  </section>
+
+  <section id="opensource" class="reveal">
+    <div class="label">03 — Open source</div>
+    <h2>On GitHub</h2>
+    <div class="grid" id="oss-grid"></div>
+    <div class="note" id="oss-note"></div>
+  </section>
+
+  <section id="build" class="reveal">
+    <div class="label">04 — What I build</div>
+    <h2>What I build</h2>
+    <div class="grid" id="build-grid"></div>
+  </section>
+
+  <section id="think" class="reveal">
+    <div class="label">05 — How I think</div>
+    <h2>How I think</h2>
+    <div class="principles" id="principles"></div>
+  </section>
+
+  <section id="experience" class="reveal">
+    <div class="label">06 — Experience</div>
+    <h2>Experience</h2>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section id="education" class="reveal">
+    <div class="label">07 — Education</div>
+    <h2>Education</h2>
+    <div id="edu"></div>
+  </section>
+
+  <section id="contact" class="reveal">
+    <div class="label">08 — Contact</div>
+    <div class="contact-box">
+      <h2 style="margin-bottom:14px">Let's build something.</h2>
+      <p>Open to AI engineering roles, contract work and interesting collaborations. The fastest way to reach me is email.</p>
+      <div class="cta" id="contact-links"></div>
+    </div>
+  </section>
+</main>
+
+<footer><span id="copy"></span><span>Built with HTML, CSS &amp; canvas · Hosted on GitHub Pages</span></footer>
+
+<script>
+/* =====================================================================
+   EDIT EVERYTHING HERE — this one object drives the whole page.
+   Lines marked TODO still need your real details.
+   ===================================================================== */
+const SITE = {
+  name: "Jiang Cai",
+  role: "AI Engineer",
+  tagline: "Intelligent systems, engineered for production.",
+  summary: "AI Engineer building scalable AI, machine learning and LLM solutions, turning complex challenges into impactful products.",
+  githubUser: "JiangCai210986",
+  email: "fardin2840m@gmail.com",
+  linkedin: "https://www.linkedin.com/in/jiang-cai-481329456/",
+  resume: "resume.pdf",                           // TODO: add resume.pdf to the repo root
+
+  bio: [
+    "I'm an AI Engineer based in Singapore. I build AI-powered applications with large language models and generative AI, from intelligent automation workflows to AI agents.",
+    "I'm passionate about innovation and automation: integrating AI models, APIs and modern development tools into scalable solutions for real-world problems.",
+    "I hold a Bachelor's degree in Computer Science from the National University of Singapore (NUS).",
+  ],
+  skills: ["Artificial Intelligence", "Machine Learning", "LLMs", "Prompt Engineering", "Python", "Generative AI",
+           "AI Agents & Automation", "API Integration", "NLP", "Problem Solving", "Software Development", "Data Analysis"],
+  facts: [
+    ["Based in", "Singapore"],
+    ["Role", "AI Engineer"],
+    ["Focus", "LLMs · GenAI · Agents"],
+    ["Languages", "English · Chinese · Russian"],
+    ["Status", "Open to work"],
+  ],
+  education: { degree: "Bachelor's Degree of Computer Science", school: "National University of Singapore (NUS)", when: "2020 — 2024", where: "Singapore" },
+
+  // Case studies. Replace the TODO text with real projects.
+  work: [
+    { tag: "AI", title: "TODO: AI project name",
+      problem: "TODO: What problem did the business or users have?",
+      approach: "TODO: What did you build, and how? (models, data, architecture)",
+      outcome: "TODO: What changed? Use real numbers if you have them.",
+      stack: ["Python", "LLMs", "AWS"] },
+    { tag: "AI", title: "TODO: Project name",
+      problem: "TODO", approach: "TODO", outcome: "TODO",
+      stack: ["PyTorch", "FastAPI", "PostgreSQL"] },
+    { tag: "AI", title: "TODO: Project name",
+      problem: "TODO", approach: "TODO", outcome: "TODO",
+      stack: ["Python", "AI Agents", "APIs"] },
+  ],
+
+  // Shown only if the GitHub API can't be reached.
+  ossFallback: [
+    { name: "TODO: repo name", desc: "TODO: one-line description", tags: ["Python"], url: "https://github.com/JiangCai210986" },
+  ],
+
+  build: [
+    { title: "LLM & generative AI apps", desc: "Chat, search and document tools powered by large language models, with retrieval and evaluation built in.", stack: ["Python", "LLMs", "RAG", "Vector DBs"] },
+    { title: "AI agents & automation", desc: "Agents that call tools and APIs to take repetitive work off people's plates.", stack: ["Python", "TypeScript", "APIs"] },
+    { title: "ML pipelines & MLOps", desc: "Training, validation, drift checks and deployment for models in production.", stack: ["PyTorch", "Docker", "AWS"] },
+    { title: "Full-stack web apps", desc: "Product features end to end, from the database schema to the UI.", stack: ["React", "Next.js", "TypeScript", "Node.js"] },
+    { title: "Backend services & APIs", desc: "Fast, well-tested services and the REST/GraphQL APIs in front of them.", stack: ["Go", "Python", "Rust", "GraphQL"] },
+    { title: "Data layer", desc: "Schemas, queries and migrations that hold up as data grows.", stack: ["PostgreSQL", "MySQL", "MongoDB", "Cassandra"] },
+  ],
+
+  principles: [
+    { title: "Understand the problem first", desc: "The right fix comes from knowing how people actually work, not from the newest framework." },
+    { title: "Simple beats clever", desc: "Code is read far more than it's written. I optimise for the next engineer." },
+    { title: "Ship, measure, improve", desc: "Small releases, real feedback, steady iteration." },
+  ],
+
+  experience: [
+    { when: "2024 — Present · Remote, United States", title: "AI Engineer", org: "Independent Projects",
+      points: ["Develop AI-powered applications using LLMs and generative AI.",
+               "Build intelligent automation workflows and AI agents.",
+               "Integrate AI models, APIs and modern development tools.",
+               "Design scalable solutions to solve real-world problems.",
+               "Explore emerging AI technologies and optimize AI-driven systems."] },
+  ],
+};
+
+/* ============================ rendering ============================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chips = arr => `<div class="chips">${arr.map(t => `<span>${esc(t)}</span>`).join("")}</div>`;
+
+$("hero-role").textContent = "// " + SITE.role;
+$("hero-name").textContent = SITE.name;
+$("hero-tagline").textContent = SITE.tagline;
+$("hero-summary").textContent = SITE.summary;
+$("bio").innerHTML = SITE.bio.map(p => `<p>${esc(p)}</p>`).join("");
+$("skills").innerHTML = SITE.skills.map(t => `<span>${esc(t)}</span>`).join("");
+$("edu").innerHTML = `<div class="edu"><div><h3>${esc(SITE.education.degree)}</h3><p>${esc(SITE.education.school)}</p></div><div class="when">${esc(SITE.education.when)}<br>${esc(SITE.education.where)}</div></div>`;
+$("facts").innerHTML = SITE.facts.map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
+
+$("work-grid").innerHTML = SITE.work.map(w => `
+  <div class="card">
+    <div class="tag">${esc(w.tag)}</div>
+    <h3>${esc(w.title)}</h3>
+    <dl><dt>Problem</dt><dd>${esc(w.problem)}</dd>
+        <dt>Approach</dt><dd>${esc(w.approach)}</dd>
+        <dt>Outcome</dt><dd>${esc(w.outcome)}</dd></dl>
+    ${chips(w.stack)}
+  </div>`).join("");
+
+$("build-grid").innerHTML = SITE.build.map(b => `
+  <div class="card"><h3>${esc(b.title)}</h3><p>${esc(b.desc)}</p>${chips(b.stack)}</div>`).join("");
+
+$("principles").innerHTML = SITE.principles.map((p, i) => `
+  <div><div class="n">0${i + 1}</div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p></div>`).join("");
+
+$("timeline").innerHTML = SITE.experience.map(j => `
+  <div class="job"><div class="when">${esc(j.when)}</div>
+    <h3>${esc(j.title)} <span>· ${esc(j.org)}</span></h3>
+    <ul>${j.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`).join("");
+
+$("contact-links").innerHTML = `
+  <a class="btn primary" href="mailto:${esc(SITE.email)}">Email me</a>
+  <a class="btn" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>
+  <a class="btn" href="https://github.com/${esc(SITE.githubUser)}" target="_blank" rel="noopener">GitHub</a>
+  <a class="btn" href="${esc(SITE.resume)}" download>Résumé (PDF)</a>`;
+$("copy").textContent = `© ${new Date().getFullYear()} ${SITE.name}`;
+
+/* Open source: pulled live from your public GitHub repos */
+function renderOss(list, note) {
+  $("oss-grid").innerHTML = list.map(r => `
+    <div class="card">
+      <h3>${esc(r.name)}</h3><p>${esc(r.desc || "No description yet.")}</p>
+      ${r.tags.length ? chips(r.tags) : ""}
+      <a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">View source →</a>
+    </div>`).join("");
+  $("oss-note").textContent = note || "";
+}
+fetch(`https://api.github.com/users/${SITE.githubUser}/repos?sort=updated&per_page=30`)
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(repos => {
+    const list = repos
+      .filter(r => !r.fork && r.name.toLowerCase() !== `${SITE.githubUser.toLowerCase()}.github.io`)
+      .sort((a, b) => b.stargazers_count - a.stargazers_count)
+      .slice(0, 6)
+      .map(r => ({ name: r.name, desc: r.description, url: r.html_url,
+                   tags: [r.language, ...(r.topics || []).slice(0, 3)].filter(Boolean) }));
+    list.length ? renderOss(list, `Live from github.com/${SITE.githubUser}`) : renderOss(SITE.ossFallback);
+  })
+  .catch(() => renderOss(SITE.ossFallback));
+
+/* reveal on scroll + active nav link */
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+const links = [...document.querySelectorAll("nav ul a")];
+addEventListener("scroll", () => {
+  let cur = "";
+  document.querySelectorAll("section[id]").forEach(s => { if (scrollY >= s.offsetTop - 140) cur = s.id; });
+  links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+}, { passive: true });
+
+
+/* animated neural-network background */
+(() => {
+  const c = $("net"), x = c.getContext("2d");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let W, H, pts, mouse = { x: -1e4, y: -1e4 };
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  function init() {
+    W = innerWidth; H = innerHeight;
+    c.width = W * DPR; c.height = H * DPR; c.style.width = W + "px"; c.style.height = H + "px";
+    x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.min(90, Math.floor(W * H / 16000));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 1.6 + .6 }));
+  }
+  function frame() {
+    x.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 130) { x.strokeStyle = `rgba(167,139,250,${(1 - d / 130) * .22})`; x.lineWidth = 1;
+          x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+      }
+      const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (dm < 180) { x.strokeStyle = `rgba(34,211,238,${(1 - dm / 180) * .45})`;
+        x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(mouse.x, mouse.y); x.stroke(); }
+      x.fillStyle = dm < 180 ? "#22d3ee" : "rgba(196,181,253,.75)";
+      x.beginPath(); x.arc(a.x, a.y, a.r, 0, 7); x.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener("resize", init);
+  addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  addEventListener("mouseleave", () => { mouse.x = mouse.y = -1e4; });
+  init(); frame();
+})();
+
+addEventListener("load", () => setTimeout(() => document.body.classList.add("ready"), 350));
+</script>
+</body>
+</html>
