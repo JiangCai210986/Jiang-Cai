@@ -160,7 +160,7 @@
     <div class="tagline" id="hero-tagline"></div>
     <p class="summary" id="hero-summary"></p>
     <div class="cta">
-      <a href="#work" class="btn primary">See my work</a>
+      <a href="#work" class="btn primary" id="hero-cta">See my work</a>
       <a href="#contact" class="btn">Get in touch</a>
     </div>
     <div class="scroll-hint">SCROLL ↓</div>
@@ -255,24 +255,14 @@ const SITE = {
   ],
   education: { degree: "Bachelor's Degree of Computer Science", school: "National University of Singapore (NUS)", when: "2020 — 2024", where: "Singapore" },
 
-  // Case studies. Replace the TODO text with real projects.
+  // Your projects. The Work section stays hidden until you add at least one.
+  // Copy this template inside the [ ] and fill it in:
+  // { tag: "AI", title: "Project name",
+  //   problem: "What problem did users have?",
+  //   approach: "What did you build, and how?",
+  //   outcome: "What changed? Use real numbers if you have them.",
+  //   stack: ["Python", "LLMs"] },
   work: [
-    { tag: "AI", title: "TODO: AI project name",
-      problem: "TODO: What problem did the business or users have?",
-      approach: "TODO: What did you build, and how? (models, data, architecture)",
-      outcome: "TODO: What changed? Use real numbers if you have them.",
-      stack: ["Python", "LLMs", "AWS"] },
-    { tag: "AI", title: "TODO: Project name",
-      problem: "TODO", approach: "TODO", outcome: "TODO",
-      stack: ["PyTorch", "FastAPI", "PostgreSQL"] },
-    { tag: "AI", title: "TODO: Project name",
-      problem: "TODO", approach: "TODO", outcome: "TODO",
-      stack: ["Python", "AI Agents", "APIs"] },
-  ],
-
-  // Shown only if the GitHub API can't be reached.
-  ossFallback: [
-    { name: "TODO: repo name", desc: "TODO: one-line description", tags: ["Python"], url: "https://github.com/JiangCai210986" },
   ],
 
   build: [
@@ -314,6 +304,22 @@ $("skills").innerHTML = SITE.skills.map(t => `<span>${esc(t)}</span>`).join("");
 $("edu").innerHTML = `<div class="edu"><div><h3>${esc(SITE.education.degree)}</h3><p>${esc(SITE.education.school)}</p></div><div class="when">${esc(SITE.education.when)}<br>${esc(SITE.education.where)}</div></div>`;
 $("facts").innerHTML = SITE.facts.map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
 
+function renumber() {
+  let n = 1;
+  document.querySelectorAll("main section .label").forEach(l => {
+    if (l.closest("section").style.display === "none") return;
+    l.textContent = l.textContent.replace(/^\d+/, String(n++).padStart(2, "0"));
+  });
+}
+function hideSection(id) {
+  $(id).style.display = "none";
+  const l = document.querySelector(`nav a[href="#${id}"]`); if (l) l.parentElement.style.display = "none";
+  renumber();
+}
+if (!SITE.work.length) {
+  hideSection("work");
+  $("hero-cta").href = "#build"; $("hero-cta").textContent = "What I build";
+}
 $("work-grid").innerHTML = SITE.work.map(w => `
   <div class="card">
     <div class="tag">${esc(w.tag)}</div>
@@ -361,9 +367,9 @@ fetch(`https://api.github.com/users/${SITE.githubUser}/repos?sort=updated&per_pa
       .slice(0, 6)
       .map(r => ({ name: r.name, desc: r.description, url: r.html_url,
                    tags: [r.language, ...(r.topics || []).slice(0, 3)].filter(Boolean) }));
-    list.length ? renderOss(list, `Live from github.com/${SITE.githubUser}`) : renderOss(SITE.ossFallback);
+    list.length ? renderOss(list, `Live from github.com/${SITE.githubUser}`) : hideSection("opensource");
   })
-  .catch(() => renderOss(SITE.ossFallback));
+  .catch(() => hideSection("opensource"));
 
 /* reveal on scroll + active nav link */
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .12 });
